@@ -1,0 +1,45 @@
+import TopBar from './TopBar';
+import Header from './Header';
+import Footer from './Footer';
+import { useVisibility } from '../lib/visibility';
+
+export function PageHeader({ eyebrow, title, subtitle, action }) {
+  return (
+    <div className="bg-surface border-b-2 border-accent">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+        <div className="space-y-2 max-w-3xl">
+          {eyebrow && (
+            <p className="text-sm font-semibold text-accent-deep">{eyebrow}</p>
+          )}
+          <h1 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">
+            {title}
+          </h1>
+          {subtitle && <p className="text-sm sm:text-base text-muted">{subtitle}</p>}
+        </div>
+        {action && <div className="shrink-0">{action}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({ title, description, action }) {
+  return (
+    <div className="rounded-2xl bg-surface border border-border shadow-soft p-8 text-center max-w-xl mx-auto">
+      <h2 className="text-lg font-semibold text-ink">{title}</h2>
+      {description && <p className="mt-2 text-sm text-muted">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
+    </div>
+  );
+}
+
+export default function Layout({ children }) {
+  const { visibility } = useVisibility();
+  return (
+    <div className="min-h-screen flex flex-col bg-bg text-ink">
+      {visibility.homeSections.topBar !== false && <TopBar />}
+      <Header />
+      <main className="flex-1 bg-bg">{children}</main>
+      <Footer />
+    </div>
+  );
+}
