@@ -1,0 +1,331 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+
+  /* Navy, Warm Off-White & Construction Amber palette */
+  --bg: #f8f6f6;
+  --surface: #ffffff;
+  --ink: #14213d;
+  --muted: #5c6773;
+  --subtle: #8d99ae;
+  --border: #e6e3e3;
+  --accent: #fca311;
+  --accent-hover: #e08e08;
+  --accent-ink: #14213d;
+  --accent-deep: #b86f00;
+  --gold: #f5c068;
+
+  --bg-rgb: 248 246 246;
+  --surface-rgb: 255 255 255;
+  --ink-rgb: 20 33 61;
+  --muted-rgb: 92 103 115;
+  --subtle-rgb: 141 153 174;
+  --border-rgb: 230 227 227;
+  --accent-rgb: 252 163 17;
+  --accent-hover-rgb: 224 142 8;
+  --accent-ink-rgb: 20 33 61;
+  --accent-deep-rgb: 184 111 0;
+  --gold-rgb: 245 192 104;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shared semantic tokens */
+  --danger-rgb: 185 28 28;
+  --danger-bg-rgb: 254 242 242;
+  --danger-border-rgb: 254 202 202;
+
+  --warning-rgb: 180 83 9;
+  --warning-bg-rgb: 255 251 235;
+  --warning-border-rgb: 253 230 138;
+
+  --success-rgb: 21 128 61;
+  --success-bg-rgb: 240 253 244;
+  --success-border-rgb: 187 247 208;
+}
+
+@layer base {
+  html {
+    font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--ink);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal-base {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 320ms var(--ease-smooth), transform 320ms var(--ease-smooth);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.marquee-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+/* ==========================================================================
+   TECH FEST (/techfest ONLY) — Blueprint Architectural Editorial Tokens
+   ========================================================================== */
+.techfest-blueprint {
+  --bp-navy-top: #1b2e4b;
+  --bp-navy-deep: #0f1c30;
+  --bp-navy-card-ink: #102038;
+  --bp-amber: #f5b82e;
+  --bp-amber-hover: #f4b41a;
+  --bp-white: #ffffff;
+  --bp-white-soft: rgba(255, 255, 255, 0.9);
+  --bp-white-muted: rgba(255, 255, 255, 0.72);
+  --bp-grid-minor: rgba(255, 255, 255, 0.045);
+  --bp-grid-major: rgba(255, 255, 255, 0.095);
+  --bp-scrim-navy: rgba(15, 28, 48, 0.92);
+  --bp-scrim-mid: rgba(15, 28, 48, 0.76);
+  --bp-scrim-soft: rgba(27, 46, 75, 0.56);
+  --bp-ease-sharp: cubic-bezier(0.16, 1, 0.3, 1);
+
+  background: linear-gradient(160deg, var(--bp-navy-top) 0%, var(--bp-navy-deep) 100%);
+  color: var(--bp-white);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.bp-display-font {
+  font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.bp-grid-overlay {
+  background-image:
+    linear-gradient(to right, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-major) 1px, transparent 1px),
+    linear-gradient(to right, var(--bp-grid-minor) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bp-grid-minor) 1px, transparent 1px);
+  background-size: 128px 128px, 128px 128px, 32px 32px, 32px 32px;
+}
+
+.bp-readability-scrim {
+  background: linear-gradient(
+    90deg,
+    var(--bp-scrim-navy) 0%,
+    var(--bp-scrim-mid) 58%,
+    var(--bp-scrim-soft) 100%
+  );
+}
+
+.bp-section-divider {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.bp-section-shell {
+  background: linear-gradient(160deg, var(--bp-navy-top) 0%, var(--bp-navy-deep) 100%);
+}
+
+.bp-amber-card {
+  background-color: var(--bp-amber);
+  color: var(--bp-navy-card-ink);
+  transition: background-color 220ms var(--bp-ease-sharp), transform 260ms var(--bp-ease-sharp);
+}
+
+.bp-amber-card:hover {
+  background-color: var(--bp-amber-hover);
+  transform: translateY(-4px);
+}
+
+.bp-amber-badge {
+  background-color: var(--bp-navy-card-ink);
+  color: var(--bp-white);
+}
+
+.bp-amber-outline-badge {
+  background-color: rgba(16, 32, 56, 0.1);
+  color: var(--bp-navy-card-ink);
+  border: 1px solid rgba(16, 32, 56, 0.22);
+}
+
+.bp-card-divider {
+  border-color: rgba(16, 32, 56, 0.18);
+}
+
+.bp-panel-dark {
+  background-color: rgba(15, 28, 48, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.bp-kicker {
+  color: var(--bp-amber);
+}
+
+.bp-cta-amber {
+  background-color: var(--bp-amber);
+  color: var(--bp-navy-card-ink);
+  transition: background-color 200ms var(--bp-ease-sharp), transform 200ms var(--bp-ease-sharp);
+}
+
+.bp-cta-amber:hover {
+  background-color: var(--bp-amber-hover);
+  transform: translateY(-2px);
+}
+
+.bp-cta-outline {
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: var(--bp-white);
+  background-color: rgba(15, 28, 48, 0.45);
+  transition: border-color 200ms var(--bp-ease-sharp), background-color 200ms var(--bp-ease-sharp);
+}
+
+.bp-cta-outline:hover {
+  border-color: var(--bp-amber);
+  background-color: rgba(245, 184, 46, 0.12);
+}
+
+/* Sharp ease-out clip-path wipe for two-tone architectural titles */
+.bp-clip-reveal {
+  clip-path: inset(0 100% 0 0);
+  opacity: 0;
+  transition:
+    clip-path 680ms var(--bp-ease-sharp),
+    opacity 450ms var(--bp-ease-sharp);
+  will-change: clip-path, opacity;
+}
+
+.bp-clip-reveal.bp-in {
+  clip-path: inset(0 0 0 0);
+  opacity: 1;
+}
+
+/* Staggered pillar-like card slide (transform + opacity only, no bounce) */
+.bp-pillar-card {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 540ms var(--bp-ease-sharp),
+    transform 540ms var(--bp-ease-sharp),
+    background-color 220ms var(--bp-ease-sharp);
+  will-change: opacity, transform;
+}
+
+.bp-pillar-card.bp-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bp-pillar-card.bp-in:hover {
+  transform: translateY(-4px);
+}
+
+/* SVG Blueprint drafting line-draw animation */
+.bp-line-draw {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  transition: stroke-dashoffset 1150ms var(--bp-ease-sharp);
+}
+
+.bp-in .bp-line-draw,
+.bp-line-draw.bp-in {
+  stroke-dashoffset: 0;
+}
+
+/* Vertical right-edge rotated section label */
+.bp-vertical-edge-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg) translateY(calc(var(--bp-parallax, 0px) * -0.55));
+  color: var(--bp-amber);
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+/* Large cropped top-right blueprint section number with scrubbed parallax */
+.bp-edge-number {
+  color: var(--bp-white);
+  transform: translateY(calc(var(--bp-parallax, 0px) * 0.75));
+  transition: transform 80ms linear;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-base,
+  .bp-clip-reveal,
+  .bp-pillar-card {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+
+  .bp-line-draw {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+
+  .bp-vertical-edge-label {
+    transform: rotate(180deg) !important;
+    transition: none !important;
+  }
+
+  .bp-edge-number {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .animate-marquee {
+    animation: none !important;
+    flex-wrap: wrap;
+    width: 100% !important;
+    justify-content: center;
+  }
+
+  .marquee-duplicate {
+    display: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
