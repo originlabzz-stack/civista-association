@@ -1,0 +1,750 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures and access patterns
+// for the CIVISTA Portal (React + Vite + Firebase SPA):
+//
+// Authority Note:
+//   Public-content writes and admin reads/updates/deletes require Firebase Auth
+//   (request.auth != null). The client enforces ADMIN_EMAILS in AdminPage.jsx,
+//   assuming Firebase Auth Email/Password public sign-up is disabled and only
+//   authorized coordinator accounts are provisioned in Firebase Authentication.
+//
+// 1. Collection: portal_slideshow/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - imageUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - category: string (required, one of ['Lab', 'Activity', 'College', 'Brand'])
+//      - caption: string (required, 1..500 chars non-whitespace)
+//      - linkTo: string (optional, <= 1000 chars, safe link/path or '')
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 2. Collection: portal_gallery/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - imageUrl: string (required, 1..2048 chars, safe link/path)
+//      - title: string (required, 1..200 chars non-whitespace)
+//      - category: string (required, one of ['Labs', 'Tech Fest', 'Events', 'Campus', 'Archive'])
+//      - caption: string (optional, <= 2000 chars)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 3. Collection: portal_notices/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - title: string (required, 1..300 chars non-whitespace)
+//      - body: string (required, 1..10000 chars non-whitespace)
+//      - category: string (required, one of ['Exam', 'Meeting', 'Event', 'Deadline'])
+//      - expiresAt: timestamp or null (optional)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - publishedAt: timestamp (optional, == request.time if sent on create; immutable on update)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 4. Collection: portal_committee/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - name: string (required, 1..150 chars non-whitespace)
+//      - role: string (required, 1..150 chars non-whitespace)
+//      - photoUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - contact: string (optional, <= 200 chars)
+//      - year: string (required, 1..50 chars non-whitespace)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 5. Collection: portal_faculty/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - name: string (required, 1..150 chars non-whitespace)
+//      - designation: string (required, 1..200 chars non-whitespace)
+//      - qualification: string (required, 1..300 chars non-whitespace)
+//      - email: string (optional, '' or valid email <= 200 chars)
+//      - photoUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 6. Collection: portal_labs/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - name: string (required, 1..200 chars non-whitespace)
+//      - description: string (required, 1..5000 chars non-whitespace)
+//      - imageUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - equipment: list<string> (optional, 0..30 items, each 1..200 chars)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 7. Collection: portal_fests/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - title: string (required, 1..200 chars non-whitespace)
+//      - year: number (required, 1950..2100)
+//      - date: string (optional, <= 150 chars)
+//      - description: string (required, 1..5000 chars non-whitespace)
+//      - imageUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - highlights: list<string> (optional, 0..30 items, each 1..200 chars)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 8. Collection: portal_recruiters/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - name: string (required, 1..200 chars non-whitespace)
+//      - sector: string (optional, <= 200 chars)
+//      - icon: string (optional, one of allowed Lucide icon keys or '')
+//      - logoUrl: string (optional, <= 2048 chars, safe link/path or '')
+//      - isSample: bool (optional)
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 9. Collection: portal_useful_links/{docId}
+//    Access: Public read (get, list); authenticated admin create/update/delete.
+//    Fields:
+//      - label: string (required, 1..300 chars non-whitespace)
+//      - url: string (required, 1..2048 chars, safe link)
+//      - description: string (optional, <= 2000 chars)
+//      - category: string (required, one of ['SITTTR', 'Results', 'Infosphere', 'External'])
+//      - order: number (optional, -1000000..1000000)
+//      - hidden: bool (optional)
+//      - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 10. Collection: portal_fest_events/{docId}
+//     Access: Public read (get, list); authenticated admin create/update/delete.
+//     Fields:
+//       - name: string (required, 1..200 chars non-whitespace)
+//       - type: string (required, one of ['individual', 'team'])
+//       - fee: number (optional, 0..100000)
+//       - track: string (optional, <= 150 chars)
+//       - description: string (optional, <= 3000 chars)
+//       - order: number (optional, -1000000..1000000)
+//       - hidden: bool (optional)
+//       - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 11. Collection: portal_fest_config/{docId} (docId == 'config')
+//     Access: Public read (get, list); authenticated admin create/update/delete for 'config'.
+//     Fields:
+//       - registrationOpen: bool (required)
+//       - deadline: timestamp or null (optional)
+//       - mode: string (required, one of ['internal', 'google'])
+//       - googleFormUrl: string (optional, <= 2048 chars, safe link or '')
+//       - paymentInstructions: string (optional, <= 5000 chars)
+//
+// 12. Collection: portal_config/{docId} (docId in ['visibility', 'contact'])
+//     Access: Public read (get, list); authenticated admin create/update/delete for 'visibility' & 'contact'.
+//     Fields ('visibility'):
+//       - pages: map<string, bool> (11 page visibility flags)
+//       - homeSections: map<string, bool> (12 home section visibility flags)
+//       - showSampleRecruiters: bool (required)
+//     Fields ('contact'):
+//       - email: string (optional, '' or valid email <= 200 chars)
+//       - phone: string (optional, <= 80 chars)
+//       - instagramUrl: string (optional, <= 2048 chars, safe link or '')
+//       - youtubeUrl: string (optional, <= 2048 chars, safe link or '')
+//       - linkedinUrl: string (optional, <= 2048 chars, safe link or '')
+//       - websiteUrl: string (optional, <= 2048 chars, safe link or '')
+//
+// 13. Collection: portal_feedback/{docId}
+//     Access: Public create; authenticated admin read/update/delete.
+//     Fields:
+//       - message: string (required, 1..3000 chars non-whitespace)
+//       - contact: string (optional, <= 200 chars)
+//       - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// 14. Collection: portal_registrations/{docId}
+//     Access: Public create (status must be 'pending'); authenticated admin read/update/delete.
+//     Fields:
+//       - name: string (required, 1..120 chars non-whitespace)
+//       - college: string (required, 1..200 chars non-whitespace)
+//       - department: string (required, 1..120 chars non-whitespace)
+//       - year: string (required, 1..60 chars non-whitespace)
+//       - registerNo: string (optional, <= 50 chars)
+//       - email: string (required, valid email <= 160 chars)
+//       - phone: string (required, 10..30 chars)
+//       - events: list<string> (required, 1..25 items, each 1..150 chars)
+//       - teamName: string (optional, <= 120 chars)
+//       - teamSize: int (required, 1..50)
+//       - paymentRef: string (optional, <= 120 chars)
+//       - status: string (required, 'pending' on create; ['pending', 'confirmed'] on update)
+//       - createdAt: timestamp (required == request.time on create; immutable on update)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidRequiredString(val, minLen, maxLen) {
+      return val is string &&
+             val.trim().size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) ||
+             (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is number &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(data, field, maxLen) {
+      return !(field in data) ||
+             data[field] == '' ||
+             (isValidEmail(data[field]) && data[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    // Allows empty string, https://, http://, relative paths (/images/...), or hostname links
+    // while blocking dangerous URI schemes (javascript:, data:, vbscript:, file:).
+    function isSafeLinkOrEmpty(val, maxLen) {
+      return val is string &&
+             val.size() <= maxLen &&
+             (val == '' || !val.lower().trim().matches("^(javascript|data|vbscript|file):.*"));
+    }
+
+    function isValidOptionalSafeLink(data, field, maxLen) {
+      return !(field in data) || isSafeLinkOrEmpty(data[field], maxLen);
+    }
+
+    function isStrItem(list, idx, maxLen) {
+      return idx >= list.size() ||
+             (list[idx] is string &&
+              list[idx].trim().size() >= 1 &&
+              list[idx].size() <= maxLen);
+    }
+
+    function isValidStringList(list, minSize, maxSize, maxItemLen) {
+      return list is list &&
+             list.size() >= minSize &&
+             list.size() <= maxSize &&
+             maxSize <= 30 &&
+             isStrItem(list, 0, maxItemLen) && isStrItem(list, 1, maxItemLen) &&
+             isStrItem(list, 2, maxItemLen) && isStrItem(list, 3, maxItemLen) &&
+             isStrItem(list, 4, maxItemLen) && isStrItem(list, 5, maxItemLen) &&
+             isStrItem(list, 6, maxItemLen) && isStrItem(list, 7, maxItemLen) &&
+             isStrItem(list, 8, maxItemLen) && isStrItem(list, 9, maxItemLen) &&
+             isStrItem(list, 10, maxItemLen) && isStrItem(list, 11, maxItemLen) &&
+             isStrItem(list, 12, maxItemLen) && isStrItem(list, 13, maxItemLen) &&
+             isStrItem(list, 14, maxItemLen) && isStrItem(list, 15, maxItemLen) &&
+             isStrItem(list, 16, maxItemLen) && isStrItem(list, 17, maxItemLen) &&
+             isStrItem(list, 18, maxItemLen) && isStrItem(list, 19, maxItemLen) &&
+             isStrItem(list, 20, maxItemLen) && isStrItem(list, 21, maxItemLen) &&
+             isStrItem(list, 22, maxItemLen) && isStrItem(list, 23, maxItemLen) &&
+             isStrItem(list, 24, maxItemLen) && isStrItem(list, 25, maxItemLen) &&
+             isStrItem(list, 26, maxItemLen) && isStrItem(list, 27, maxItemLen) &&
+             isStrItem(list, 28, maxItemLen) && isStrItem(list, 29, maxItemLen);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidSlideshow(data) {
+      return hasOnlyAllowedFields(data, [
+               'imageUrl', 'category', 'caption', 'linkTo', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['category', 'caption']) &&
+             isValidOptionalSafeLink(data, 'imageUrl', 2048) &&
+             data.category in ['Lab', 'Activity', 'College', 'Brand'] &&
+             isValidRequiredString(data.caption, 1, 500) &&
+             isValidOptionalSafeLink(data, 'linkTo', 1000) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidGallery(data) {
+      return hasOnlyAllowedFields(data, [
+               'imageUrl', 'title', 'category', 'caption', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['imageUrl', 'title', 'category']) &&
+             isValidRequiredString(data.imageUrl, 1, 2048) &&
+             isSafeLinkOrEmpty(data.imageUrl, 2048) &&
+             isValidRequiredString(data.title, 1, 200) &&
+             data.category in ['Labs', 'Tech Fest', 'Events', 'Campus', 'Archive'] &&
+             isValidOptionalString(data, 'caption', 2000) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidNotice(data) {
+      return hasOnlyAllowedFields(data, [
+               'title', 'body', 'category', 'expiresAt', 'order', 'hidden', 'publishedAt', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['title', 'body', 'category']) &&
+             isValidRequiredString(data.title, 1, 300) &&
+             isValidRequiredString(data.body, 1, 10000) &&
+             data.category in ['Exam', 'Meeting', 'Event', 'Deadline'] &&
+             (!('expiresAt' in data) || data.expiresAt == null || data.expiresAt is timestamp) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'publishedAt') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidCommittee(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'role', 'photoUrl', 'contact', 'year', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'role', 'year']) &&
+             isValidRequiredString(data.name, 1, 150) &&
+             isValidRequiredString(data.role, 1, 150) &&
+             isValidOptionalSafeLink(data, 'photoUrl', 2048) &&
+             isValidOptionalString(data, 'contact', 200) &&
+             isValidRequiredString(data.year, 1, 50) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidFaculty(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'designation', 'qualification', 'email', 'photoUrl', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'designation', 'qualification']) &&
+             isValidRequiredString(data.name, 1, 150) &&
+             isValidRequiredString(data.designation, 1, 200) &&
+             isValidRequiredString(data.qualification, 1, 300) &&
+             isValidOptionalEmail(data, 'email', 200) &&
+             isValidOptionalSafeLink(data, 'photoUrl', 2048) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidLab(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'description', 'imageUrl', 'equipment', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'description']) &&
+             isValidRequiredString(data.name, 1, 200) &&
+             isValidRequiredString(data.description, 1, 5000) &&
+             isValidOptionalSafeLink(data, 'imageUrl', 2048) &&
+             (!('equipment' in data) || isValidStringList(data.equipment, 0, 30, 200)) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidFest(data) {
+      return hasOnlyAllowedFields(data, [
+               'title', 'year', 'date', 'description', 'imageUrl', 'highlights', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['title', 'year', 'description']) &&
+             isValidRequiredString(data.title, 1, 200) &&
+             data.year is number && data.year >= 1950 && data.year <= 2100 &&
+             isValidOptionalString(data, 'date', 150) &&
+             isValidRequiredString(data.description, 1, 5000) &&
+             isValidOptionalSafeLink(data, 'imageUrl', 2048) &&
+             (!('highlights' in data) || isValidStringList(data.highlights, 0, 30, 200)) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidRecruiter(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'sector', 'icon', 'logoUrl', 'isSample', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name']) &&
+             isValidRequiredString(data.name, 1, 200) &&
+             isValidOptionalString(data, 'sector', 200) &&
+             (!('icon' in data) || data.icon in [
+               'building', 'hardhat', 'compass', 'layers', 'landmark',
+               'ruler', 'truck', 'drafting', 'waves', 'hammer', ''
+             ]) &&
+             isValidOptionalSafeLink(data, 'logoUrl', 2048) &&
+             isValidOptionalBool(data, 'isSample') &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidUsefulLink(data) {
+      return hasOnlyAllowedFields(data, [
+               'label', 'url', 'description', 'category', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['label', 'url', 'category']) &&
+             isValidRequiredString(data.label, 1, 300) &&
+             isValidRequiredString(data.url, 1, 2048) &&
+             isSafeLinkOrEmpty(data.url, 2048) &&
+             isValidOptionalString(data, 'description', 2000) &&
+             data.category in ['SITTTR', 'Results', 'Infosphere', 'External'] &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidFestEvent(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'type', 'fee', 'track', 'description', 'order', 'hidden', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, ['name', 'type']) &&
+             isValidRequiredString(data.name, 1, 200) &&
+             data.type in ['individual', 'team'] &&
+             isValidOptionalNumber(data, 'fee', 0, 100000) &&
+             isValidOptionalString(data, 'track', 150) &&
+             isValidOptionalString(data, 'description', 3000) &&
+             isValidOptionalNumber(data, 'order', -1000000, 1000000) &&
+             isValidOptionalBool(data, 'hidden') &&
+             isValidOptionalTimestamp(data, 'createdAt');
+    }
+
+    function isValidFestConfig(data) {
+      return hasOnlyAllowedFields(data, [
+               'registrationOpen', 'deadline', 'mode', 'googleFormUrl', 'paymentInstructions'
+             ]) &&
+             hasRequiredFields(data, ['registrationOpen', 'mode']) &&
+             data.registrationOpen is bool &&
+             (!('deadline' in data) || data.deadline == null || data.deadline is timestamp) &&
+             data.mode in ['internal', 'google'] &&
+             isValidOptionalSafeLink(data, 'googleFormUrl', 2048) &&
+             isValidOptionalString(data, 'paymentInstructions', 5000);
+    }
+
+    function isValidVisibilityPagesMap(pages) {
+      return pages is map &&
+             hasOnlyAllowedFields(pages, [
+               'notices', 'gallery', 'about', 'committee', 'faculty',
+               'labs', 'techfest', 'recruiters', 'lensfed', 'links', 'feedback'
+             ]) &&
+             isValidOptionalBool(pages, 'notices') &&
+             isValidOptionalBool(pages, 'gallery') &&
+             isValidOptionalBool(pages, 'about') &&
+             isValidOptionalBool(pages, 'committee') &&
+             isValidOptionalBool(pages, 'faculty') &&
+             isValidOptionalBool(pages, 'labs') &&
+             isValidOptionalBool(pages, 'techfest') &&
+             isValidOptionalBool(pages, 'recruiters') &&
+             isValidOptionalBool(pages, 'lensfed') &&
+             isValidOptionalBool(pages, 'links') &&
+             isValidOptionalBool(pages, 'feedback');
+    }
+
+    function isValidVisibilityHomeSectionsMap(sections) {
+      return sections is map &&
+             hasOnlyAllowedFields(sections, [
+               'topBar', 'slideshow', 'logosQuote', 'civilLabs', 'homeAbout',
+               'metrics', 'notices', 'techfest', 'showcase', 'quickLinks',
+               'recruiterMarquee', 'infosphere'
+             ]) &&
+             isValidOptionalBool(sections, 'topBar') &&
+             isValidOptionalBool(sections, 'slideshow') &&
+             isValidOptionalBool(sections, 'logosQuote') &&
+             isValidOptionalBool(sections, 'civilLabs') &&
+             isValidOptionalBool(sections, 'homeAbout') &&
+             isValidOptionalBool(sections, 'metrics') &&
+             isValidOptionalBool(sections, 'notices') &&
+             isValidOptionalBool(sections, 'techfest') &&
+             isValidOptionalBool(sections, 'showcase') &&
+             isValidOptionalBool(sections, 'quickLinks') &&
+             isValidOptionalBool(sections, 'recruiterMarquee') &&
+             isValidOptionalBool(sections, 'infosphere');
+    }
+
+    function isValidVisibilityConfig(data) {
+      return hasOnlyAllowedFields(data, ['pages', 'homeSections', 'showSampleRecruiters']) &&
+             hasRequiredFields(data, ['pages', 'homeSections', 'showSampleRecruiters']) &&
+             isValidVisibilityPagesMap(data.pages) &&
+             isValidVisibilityHomeSectionsMap(data.homeSections) &&
+             data.showSampleRecruiters is bool;
+    }
+
+    function isValidContactConfig(data) {
+      return hasOnlyAllowedFields(data, [
+               'email', 'phone', 'instagramUrl', 'youtubeUrl', 'linkedinUrl', 'websiteUrl'
+             ]) &&
+             isValidOptionalEmail(data, 'email', 200) &&
+             isValidOptionalString(data, 'phone', 80) &&
+             isValidOptionalSafeLink(data, 'instagramUrl', 2048) &&
+             isValidOptionalSafeLink(data, 'youtubeUrl', 2048) &&
+             isValidOptionalSafeLink(data, 'linkedinUrl', 2048) &&
+             isValidOptionalSafeLink(data, 'websiteUrl', 2048);
+    }
+
+    function isValidFeedback(data) {
+      return hasOnlyAllowedFields(data, ['message', 'contact', 'createdAt']) &&
+             hasRequiredFields(data, ['message', 'createdAt']) &&
+             isValidRequiredString(data.message, 1, 3000) &&
+             isValidOptionalString(data, 'contact', 200) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return hasOnlyAllowedFields(data, [
+               'name', 'college', 'department', 'year', 'registerNo',
+               'email', 'phone', 'events', 'teamName', 'teamSize',
+               'paymentRef', 'status', 'createdAt'
+             ]) &&
+             hasRequiredFields(data, [
+               'name', 'college', 'department', 'year', 'email',
+               'phone', 'events', 'teamSize', 'status', 'createdAt'
+             ]) &&
+             isValidRequiredString(data.name, 1, 120) &&
+             isValidRequiredString(data.college, 1, 200) &&
+             isValidRequiredString(data.department, 1, 120) &&
+             isValidRequiredString(data.year, 1, 60) &&
+             isValidOptionalString(data, 'registerNo', 50) &&
+             isValidEmail(data.email) && data.email.size() <= 160 &&
+             isValidRequiredString(data.phone, 10, 30) &&
+             isValidStringList(data.events, 1, 25, 150) &&
+             isValidOptionalString(data, 'teamName', 120) &&
+             data.teamSize is int && data.teamSize >= 1 && data.teamSize <= 50 &&
+             isValidOptionalString(data, 'paymentRef', 120) &&
+             data.status in ['pending', 'confirmed'] &&
+             data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Public-Read / Signed-In-Admin-Write Collections
+    // ===============================================================
+
+    match /portal_slideshow/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidSlideshow(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidSlideshow(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_gallery/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidGallery(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidGallery(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_notices/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidNotice(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time &&
+                       (!('publishedAt' in request.resource.data) ||
+                        request.resource.data.publishedAt == request.time);
+      allow update: if isAuthenticated() &&
+                       isValidNotice(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt', 'publishedAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_committee/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidCommittee(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidCommittee(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_faculty/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidFaculty(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidFaculty(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_labs/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidLab(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidLab(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_fests/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidFest(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidFest(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_recruiters/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidRecruiter(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidRecruiter(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_useful_links/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidUsefulLink(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidUsefulLink(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_fest_events/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       isValidFestEvent(request.resource.data) &&
+                       'createdAt' in request.resource.data &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidFestEvent(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_fest_config/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+                       docId == 'config' &&
+                       isValidFestConfig(request.resource.data);
+      allow update: if isAuthenticated() &&
+                       docId == 'config' &&
+                       isValidFestConfig(request.resource.data);
+      allow delete: if isAuthenticated() && docId == 'config';
+    }
+
+    match /portal_config/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && (
+                       (docId == 'visibility' && isValidVisibilityConfig(request.resource.data)) ||
+                       (docId == 'contact' && isValidContactConfig(request.resource.data))
+                     );
+      allow update: if isAuthenticated() && (
+                       (docId == 'visibility' && isValidVisibilityConfig(request.resource.data)) ||
+                       (docId == 'contact' && isValidContactConfig(request.resource.data))
+                     );
+      allow delete: if isAuthenticated() && docId in ['visibility', 'contact'];
+    }
+
+    // ===============================================================
+    // Public-Create / Signed-In-Admin-Manage Collections
+    // ===============================================================
+
+    match /portal_feedback/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isValidFeedback(request.resource.data) &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidFeedback(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /portal_registrations/{docId} {
+      allow read: if isAuthenticated();
+      allow create: if isValidRegistration(request.resource.data) &&
+                       request.resource.data.status == 'pending' &&
+                       request.resource.data.createdAt == request.time;
+      allow update: if isAuthenticated() &&
+                       isValidRegistration(request.resource.data) &&
+                       areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    // ===============================================================
+    // Default Deny-All Fallback
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
