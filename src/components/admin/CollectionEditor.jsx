@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { serverTimestamp } from 'firebase/firestore';
 import { Plus, Pencil, Trash2, Upload, X, Eye, EyeOff } from 'lucide-react';
+import { normalizeImageUrl } from '../../lib/constants';
 import {
   createDocument,
   fetchOrderedCollection,
@@ -138,6 +139,8 @@ export default function CollectionEditor({ schema }) {
           .filter(Boolean);
       } else if (field.type === 'datetime') {
         payload[field.name] = raw ? toTimestamp(raw) : null;
+      } else if (field.type === 'image') {
+        payload[field.name] = normalizeImageUrl(raw);
       } else {
         payload[field.name] = String(raw).trim();
       }
@@ -350,6 +353,7 @@ export default function CollectionEditor({ schema }) {
 
               if (field.type === 'image') {
                 const isUploading = uploadingField === field.name;
+                const previewSrc = normalizeImageUrl(value);
                 return (
                   <div key={field.name} className="space-y-2">
                     <label htmlFor={inputId} className="block text-sm font-medium text-ink">
@@ -362,7 +366,13 @@ export default function CollectionEditor({ schema }) {
                         type="text"
                         value={value}
                         onChange={(e) => updateField(field.name, e.target.value)}
-                        placeholder="Paste image URL or upload a file"
+                        onBlur={(e) => {
+                          const normalized = normalizeImageUrl(e.target.value);
+                          if (normalized && normalized !== e.target.value) {
+                            updateField(field.name, normalized);
+                          }
+                        }}
+                        placeholder="Paste Google Drive link or direct image URL"
                         className="flex-1 rounded-md border border-border bg-bg px-3.5 py-2 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
                       />
                       <label className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md border border-border bg-bg hover:border-accent text-sm font-medium text-ink cursor-pointer transition-colors duration-200 shrink-0">
@@ -382,12 +392,16 @@ export default function CollectionEditor({ schema }) {
                       </label>
                     </div>
 
+                    <p className="text-xs text-muted leading-relaxed">
+                      <strong className="font-semibold text-ink">Google Drive works free (Spark plan):</strong>{' '}
+                      Share image as &ldquo;Anyone with the link → Viewer&rdquo; and paste the Drive link — it converts automatically for fast loading. Direct file upload requires Firebase Blaze.
+                    </p>
                     {field.hint && <p className="text-xs text-muted">{field.hint}</p>}
 
-                    {value && (
+                    {previewSrc && (
                       <div className="flex items-center gap-3 pt-1">
                         <img
-                          src={value}
+                          src={previewSrc}
                           alt="Preview"
                           className="h-14 w-20 object-cover rounded border border-border bg-bg"
                         />
