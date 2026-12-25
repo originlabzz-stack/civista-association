@@ -1,7 +1,13 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Mail, Phone } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import SocialButtons from './SocialIcons';
+import {
+  BEAVER_TOGGLE_EVENT,
+  isBeaverLocallyDisabled,
+  setBeaverLocallyDisabled,
+} from './BeaverMascot';
 import {
   ASSOCIATION_FULL_NAME,
   COLLEGE_EMBLEM_URL,
@@ -57,6 +63,15 @@ const EXTERNAL_USEFUL_LINKS = [
 export default function Footer() {
   const { visibility } = useVisibility();
   const { contactConfig } = useSiteConfig();
+  const [beaverDisabled, setBeaverDisabled] = useState(isBeaverLocallyDisabled);
+
+  useEffect(() => {
+    const sync = (e) => {
+      setBeaverDisabled(Boolean(e?.detail?.disabled ?? isBeaverLocallyDisabled()));
+    };
+    window.addEventListener(BEAVER_TOGGLE_EVENT, sync);
+    return () => window.removeEventListener(BEAVER_TOGGLE_EVENT, sync);
+  }, []);
 
   const visiblePages = PAGE_LINKS.filter(
     (link) => !link.pageKey || visibility.pages[link.pageKey] !== false
@@ -170,11 +185,20 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar + quiet Admin link */}
-        <div className="mt-10 pt-6 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
+        <div className="mt-10 pt-6 border-t border-border md:pr-36 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
           <p className="tabular-nums">
             © {new Date().getFullYear()} CIVISTA — {COLLEGE_NAME}
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            {visibility.homeSections.mascot !== false && beaverDisabled && (
+              <button
+                type="button"
+                onClick={() => setBeaverLocallyDisabled(false)}
+                className="hover:text-ink text-accent-deep font-medium transition-colors duration-150"
+              >
+                Enable Mascot
+              </button>
+            )}
             {visibility.pages.feedback !== false && (
               <Link to="/feedback" className="hover:text-ink transition-colors duration-150">
                 Feedback

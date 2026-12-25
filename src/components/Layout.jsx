@@ -1,6 +1,8 @@
+import { useLocation } from 'react-router-dom';
 import TopBar from './TopBar';
 import Header from './Header';
 import Footer from './Footer';
+import BeaverMascot from './BeaverMascot';
 import { useVisibility } from '../lib/visibility';
 
 export function PageHeader({ eyebrow, title, subtitle, action }) {
@@ -34,12 +36,17 @@ export function EmptyState({ title, description, action }) {
 
 export default function Layout({ children }) {
   const { visibility } = useVisibility();
+  const { pathname } = useLocation();
+  const showMascot =
+    visibility.homeSections.mascot !== false && !pathname.startsWith('/admin');
+
   return (
     <div className="min-h-screen flex flex-col bg-bg text-ink">
       {visibility.homeSections.topBar !== false && <TopBar />}
       <Header />
       <main className="flex-1 bg-bg">{children}</main>
       <Footer />
+      {showMascot && <BeaverMascot />}
     </div>
   );
 }
