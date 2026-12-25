@@ -59,7 +59,7 @@ function VisibleRoute({ pageKey, children }) {
 function NotFoundPage() {
   return (
     <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
-      <p className="text-xs font-medium text-accent font-mono tabular-nums">
+      <p className="text-xs font-medium text-accent-deep font-mono tabular-nums">
         404
       </p>
       <h1 className="text-2xl font-semibold text-ink">Page not found</h1>
