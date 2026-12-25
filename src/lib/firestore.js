@@ -19,6 +19,7 @@ import {
   FEST_EVENTS_DEFAULT,
   FESTS_DEFAULT,
   GALLERY_DEFAULT,
+  normalizeImageUrl,
   SAMPLE_RECRUITER_MARQUEE,
   SLIDESHOW_DEFAULT,
   USEFUL_LINKS_DEFAULT,
@@ -81,6 +82,21 @@ function normalizeLocalFields(data) {
   return out;
 }
 
+function normalizeDocumentImages(item) {
+  if (!item || typeof item !== 'object') return item;
+  const out = { ...item };
+  if (typeof out.imageUrl === 'string' && out.imageUrl) {
+    out.imageUrl = normalizeImageUrl(out.imageUrl);
+  }
+  if (typeof out.photoUrl === 'string' && out.photoUrl) {
+    out.photoUrl = normalizeImageUrl(out.photoUrl);
+  }
+  if (typeof out.logoUrl === 'string' && out.logoUrl) {
+    out.logoUrl = normalizeImageUrl(out.logoUrl);
+  }
+  return out;
+}
+
 /**
  * Queries a collection ordered by `order` ascending.
  * Falls back to an unordered read (with client-side order sorting) if the query fails
@@ -89,7 +105,7 @@ function normalizeLocalFields(data) {
  */
 export async function fetchOrderedCollection(collectionName) {
   if (!isFirebaseConfigured || !db) {
-    return sortByOrderClient(readLocalCollection(collectionName));
+    return sortByOrderClient(readLocalCollection(collectionName).map(normalizeDocumentImages));
   }
 
   const colRef = collection(db, collectionName);
@@ -110,7 +126,7 @@ export async function fetchOrderedCollection(collectionName) {
     docsList = fallbackSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
   }
 
-  return sortByOrderClient(docsList);
+  return sortByOrderClient(docsList.map(normalizeDocumentImages));
 }
 
 /**
@@ -144,20 +160,21 @@ export function sortByOrderClient(items) {
 
 export async function fetchUnorderedCollection(collectionName) {
   if (!isFirebaseConfigured || !db) {
-    return readLocalCollection(collectionName);
+    return readLocalCollection(collectionName).map(normalizeDocumentImages);
   }
   const snap = await getDocs(collection(db, collectionName));
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  return snap.docs.map((d) => normalizeDocumentImages({ id: d.id, ...d.data() }));
 }
 
 export async function fetchDocument(collectionName, docId) {
   if (!isFirebaseConfigured || !db) {
     const items = readLocalCollection(collectionName);
-    return items.find((item) => item.id === docId) || null;
+    const found = items.find((item) => item.id === docId) || null;
+    return normalizeDocumentImages(found);
   }
   const snap = await getDoc(doc(db, collectionName, docId));
   if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() };
+  return normalizeDocumentImages({ id: snap.id, ...snap.data() });
 }
 
 export async function createDocument(collectionName, data) {

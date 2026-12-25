@@ -16,9 +16,10 @@ export const ASSOCIATION_PHONE = '+91 4936 248 250';
 export const DEFAULT_CONTACT_CONFIG = {
   email: ASSOCIATION_EMAIL,
   phone: ASSOCIATION_PHONE,
-  instagramUrl: 'https://www.instagram.com/',
-  youtubeUrl: 'https://www.youtube.com/',
-  linkedinUrl: 'https://www.linkedin.com/',
+  // TODO: Set actual association social URLs via Admin → Contact & Social
+  instagramUrl: '',
+  youtubeUrl: '',
+  linkedinUrl: '',
   websiteUrl: INFOSPHERE_URL,
 };
 
@@ -121,8 +122,24 @@ export const DEPARTMENT_LABS_DEFAULT = [
   },
 ];
 
+/**
+ * Converts shared Google Drive file links (/file/d/ID/view, open?id=ID, uc?id=ID)
+ * into direct high-reliability CDN image URLs (`https://lh3.googleusercontent.com/d/ID`).
+ */
+export function normalizeImageUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return '';
+  const driveMatch = url.match(
+    /(?:drive\.google\.com\/(?:file\/d\/|open\?[^#]*id=|uc\?[^#]*id=|thumbnail\?[^#]*id=))([a-zA-Z0-9_-]{10,})/i
+  );
+  if (driveMatch && driveMatch[1]) {
+    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+  }
+  return url;
+}
+
 export function resolveLabImage(lab) {
-  if (lab?.imageUrl) return lab.imageUrl;
+  if (lab?.imageUrl) return normalizeImageUrl(lab.imageUrl);
   const targetName = (lab?.name || '').trim().toLowerCase();
   const fallback = DEPARTMENT_LABS_DEFAULT.find(
     (d) => d.id === lab?.id || d.name.toLowerCase() === targetName
