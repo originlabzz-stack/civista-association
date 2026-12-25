@@ -221,6 +221,7 @@ export const DEFAULT_VISIBILITY = {
     logosQuote: true,
     civilLabs: true,
     homeAbout: true,
+    mascot: true,
     metrics: true,
     notices: true,
     techfest: true,
