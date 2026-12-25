@@ -23,6 +23,7 @@ const HOME_SECTION_CONTROLS = [
   { key: 'logosQuote', label: 'Home → College & CIVISTA Logos + 1983 Quote' },
   { key: 'civilLabs', label: 'Home → Civil Labs Showcase Grid' },
   { key: 'homeAbout', label: 'Home → About Us Redirect Band' },
+  { key: 'mascot', label: 'Sitewide → Floating Engineer Beaver Mascot' },
   { key: 'infosphere', label: 'External → Civista Infosphere Links' },
 ];
 
