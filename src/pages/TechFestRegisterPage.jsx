@@ -275,7 +275,7 @@ export default function TechFestRegisterPage() {
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-accent">
+              <p className="text-xs font-medium text-accent-deep">
                 Registration received
               </p>
               <h2 className="text-2xl font-medium text-ink">You are registered for {FEST_NAME}</h2>
@@ -532,7 +532,7 @@ export default function TechFestRegisterPage() {
                   Select Events <span className="text-danger">*</span>
                 </label>
                 {selectedEvents.length > 0 && (
-                  <span className="text-xs font-medium text-accent label-tag">
+                  <span className="text-xs font-medium text-accent-deep label-tag">
                     {selectedEvents.length} selected · Total Fee: ₹{totalFee}
                   </span>
                 )}
@@ -588,7 +588,7 @@ export default function TechFestRegisterPage() {
             {/* Conditional Team Details */}
             {hasTeamEvent && (
               <div className="rounded-lg bg-bg border border-border p-4 space-y-4">
-                <p className="text-xs font-medium text-accent">
+                <p className="text-xs font-medium text-accent-deep">
                   Team details (required for team events)
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -629,7 +629,7 @@ export default function TechFestRegisterPage() {
             {/* Payment Instructions & Reference */}
             {hasPaymentInstructions && (
               <div className="rounded-lg bg-bg border border-border p-4 space-y-3">
-                <p className="text-xs font-medium text-accent">
+                <p className="text-xs font-medium text-accent-deep">
                   Payment instructions
                 </p>
                 <p className="text-sm text-ink whitespace-pre-line">

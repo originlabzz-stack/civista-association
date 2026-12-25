@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, CheckCircle2, Compass, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, CheckCircle2, Compass, ExternalLink } from 'lucide-react';
 import {
   BlueprintHeading,
   BlueprintPillar,
@@ -75,7 +75,7 @@ export default function TechFestPage() {
   const isGoogleMode = festConfig?.mode === 'google' && Boolean(festConfig?.googleFormUrl);
 
   return (
-    <div className="techfest-blueprint">
+    <div className="techfest-blueprint border-t-4 border-accent">
       {/* SECTION 01: Hero Masthead */}
       <BlueprintSection
         id="techfest-hero"
@@ -87,9 +87,19 @@ export default function TechFestPage() {
       >
         {(inView) => (
           <div className="space-y-6 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bp-panel-dark text-xs font-semibold tracking-wide text-white">
-              <Compass className="h-3.5 w-3.5 bp-kicker shrink-0" strokeWidth={2} aria-hidden="true" />
-              <span>CIVISTA · {COLLEGE_SHORT_NAME} · Inter-Polytechnic Technical Fest</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/80 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>Back to CIVISTA</span>
+              </Link>
+              <span className="text-white/30" aria-hidden="true">·</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bp-panel-dark text-xs font-semibold tracking-wide text-white">
+                <Compass className="h-3.5 w-3.5 bp-kicker shrink-0" strokeWidth={2} aria-hidden="true" />
+                <span>CIVISTA · {COLLEGE_SHORT_NAME} · Inter-Polytechnic Technical Fest</span>
+              </div>
             </div>
 
             <BlueprintHeading

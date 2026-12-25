@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FlaskConical } from 'lucide-react';
 import HeroSplit from '../components/HeroSplit';
 import { ArrowButton } from '../components/ActionButton';
@@ -116,27 +117,32 @@ export default function HomePage() {
                 const imgSrc = resolveLabImage(lab);
                 return (
                   <Reveal key={lab.id || lab.name} delayIndex={idx}>
-                    <article className="rounded-2xl bg-surface border border-border shadow-soft overflow-hidden h-full flex flex-col">
-                      <div className="h-48 sm:h-52 bg-bg border-b border-border overflow-hidden">
-                        {imgSrc ? (
-                          <img
-                            src={imgSrc}
-                            alt={lab.name}
-                            loading="lazy"
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-accent-deep">
-                            <FlaskConical className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
-                          </div>
-                        )}
-                      </div>
-                      <div className="p-5 flex-1 flex items-center justify-center text-center">
-                        <h3 className="text-base sm:text-lg font-bold text-ink leading-snug">
-                          {lab.name}
-                        </h3>
-                      </div>
-                    </article>
+                    <Link
+                      to="/labs"
+                      className="block h-full group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <article className="rounded-2xl bg-surface border border-border shadow-soft overflow-hidden h-full flex flex-col group-hover:border-accent transition-colors duration-200">
+                        <div className="h-48 sm:h-52 bg-bg border-b border-border overflow-hidden">
+                          {imgSrc ? (
+                            <img
+                              src={imgSrc}
+                              alt={lab.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-accent-deep">
+                              <FlaskConical className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="p-5 flex-1 flex items-center justify-center text-center">
+                          <h3 className="text-base sm:text-lg font-bold text-ink leading-snug group-hover:text-accent-deep transition-colors duration-200">
+                            {lab.name}
+                          </h3>
+                        </div>
+                      </article>
+                    </Link>
                   </Reveal>
                 );
               })}
