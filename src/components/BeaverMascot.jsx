@@ -305,7 +305,7 @@ export default function BeaverMascot({ enabled = true }) {
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-auto relative max-w-[230px] sm:max-w-[258px] rounded-lg border border-border bg-surface/95 backdrop-blur-md px-3.5 py-2.5 shadow-lg text-ink transition-all duration-200"
+          className="pointer-events-auto relative max-w-[205px] sm:max-w-[258px] rounded-lg border border-border bg-surface/95 backdrop-blur-md px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-lg text-ink transition-all duration-200"
         >
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="inline-flex items-center gap-1 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-deep">
