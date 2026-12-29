@@ -198,8 +198,8 @@ export default function TechFestPage() {
         svgVariant="cad"
       >
         {(inView) => (
-          <div className="space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-6 sm:space-y-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4">
               <BlueprintHeading
                 as="h2"
                 kicker="Flagship"
@@ -219,7 +219,7 @@ export default function TechFestPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
               {displayEvents.map((ev, idx) => {
                 const bgTexture = ev.texture || EVENT_TEXTURES[idx % EVENT_TEXTURES.length];
                 const typeLabel = (ev.type || 'individual').toUpperCase();
@@ -236,7 +236,7 @@ export default function TechFestPage() {
                     delayIndex={idx}
                     className="h-full"
                   >
-                    <article className="relative h-full min-h-[250px] rounded-[28px] bp-amber-card overflow-hidden p-5 flex flex-col justify-between gap-5 shadow-soft">
+                    <article className="relative h-full min-h-0 sm:min-h-[250px] rounded-2xl sm:rounded-[28px] bp-amber-card overflow-hidden p-4 sm:p-5 flex flex-col justify-between gap-4 sm:gap-5 shadow-soft">
                       {/* Subtle monochrome architectural texture inside amber card */}
                       <img
                         src={bgTexture}
@@ -339,7 +339,7 @@ export default function TechFestPage() {
                               src={edition.imageUrl}
                               alt={edition.title}
                               loading="lazy"
-                              className="w-full h-60 lg:h-full object-cover"
+                              className="w-full h-44 sm:h-60 lg:h-full object-cover"
                             />
                             {edition.year && (
                               <span className="absolute top-3 left-3 px-3 py-1 rounded-full bp-amber-card text-xs font-extrabold tabular-nums">
@@ -350,7 +350,7 @@ export default function TechFestPage() {
                         )}
 
                         <div
-                          className={`p-6 sm:p-8 space-y-4 ${
+                          className={`p-4 sm:p-8 space-y-3.5 sm:space-y-4 ${
                             edition.imageUrl ? 'lg:col-span-7' : 'lg:col-span-12'
                           }`}
                         >

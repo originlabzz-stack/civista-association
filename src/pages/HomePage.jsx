@@ -60,18 +60,18 @@ export default function HomePage() {
 
       {/* 2. Centered College & CIVISTA Logos + Quoted Establishment History */}
       {visibility.homeSections.logosQuote !== false && (
-        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
           <Reveal>
-            <div className="flex flex-col items-center text-center space-y-6">
-              <div className="flex items-center justify-center gap-5 sm:gap-8">
-                <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-surface border border-border shadow-soft p-2.5 flex items-center justify-center">
+            <div className="flex flex-col items-center text-center space-y-5 sm:space-y-6">
+              <div className="flex items-center justify-center gap-4 sm:gap-8">
+                <div className="h-20 w-20 sm:h-28 sm:w-28 rounded-2xl bg-surface border border-border shadow-soft p-2 sm:p-2.5 flex items-center justify-center">
                   <img
                     src={COLLEGE_EMBLEM_URL}
                     alt={`${COLLEGE_NAME} official logo`}
                     className="h-full w-full object-contain"
                   />
                 </div>
-                <div className="h-24 w-24 sm:h-28 sm:w-28 rounded-2xl bg-surface border border-border shadow-soft p-2.5 flex items-center justify-center">
+                <div className="h-20 w-20 sm:h-28 sm:w-28 rounded-2xl bg-surface border border-border shadow-soft p-2 sm:p-2.5 flex items-center justify-center">
                   <img
                     src="/logo.jpg"
                     onError={(e) => {
@@ -101,9 +101,9 @@ export default function HomePage() {
 
       {/* 3. "Civil Labs" Picture Showcase Cards (List of Labs only; test/equipment details live on /labs) */}
       {visibility.pages.labs !== false && visibility.homeSections.civilLabs !== false && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-16">
-          <div className="text-center space-y-1.5 mb-10">
-            <p className="text-sm font-semibold text-accent-deep">Department Facilities</p>
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-16">
+          <div className="text-center space-y-1.5 mb-6 sm:mb-10">
+            <p className="text-xs sm:text-sm font-semibold text-accent-deep">Department Facilities</p>
             <h2 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">
               Civil Labs
             </h2>
@@ -112,7 +112,7 @@ export default function HomePage() {
           {loading ? (
             <CardSkeleton count={6} withImage />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {labs.map((lab, idx) => {
                 const imgSrc = resolveLabImage(lab);
                 return (
@@ -122,7 +122,7 @@ export default function HomePage() {
                       className="block h-full group rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <article className="rounded-2xl bg-surface border border-border shadow-soft overflow-hidden h-full flex flex-col group-hover:border-accent transition-colors duration-200">
-                        <div className="h-48 sm:h-52 bg-bg border-b border-border overflow-hidden">
+                        <div className="h-40 sm:h-52 bg-bg border-b border-border overflow-hidden">
                           {imgSrc ? (
                             <img
                               src={imgSrc}
@@ -153,9 +153,9 @@ export default function HomePage() {
 
       {/* 4. About Us Summary + Redirect Button */}
       {visibility.pages.about !== false && visibility.homeSections.homeAbout !== false && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-12">
           <Reveal>
-            <div className="rounded-2xl bg-surface border border-border border-l-8 border-l-accent shadow-soft p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="rounded-2xl bg-surface border border-border border-l-8 border-l-accent shadow-soft p-5 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
               <div className="lg:col-span-8 space-y-3">
                 <p className="text-sm font-semibold text-accent-deep">About Us</p>
                 <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
