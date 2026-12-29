@@ -76,19 +76,19 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-surface border-b border-border shadow-soft">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 sm:h-20 flex items-center justify-between gap-3 sm:gap-4">
           {/* CIVISTA Logo + Name */}
           <Link
             to="/"
             aria-label={ASSOCIATION_FULL_NAME}
-            className="flex items-center gap-3 shrink-0 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex items-center gap-2.5 sm:gap-3 shrink-0 group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <BrandLogo className="h-10 w-10 rounded-xl" />
+            <BrandLogo className="h-8 w-8 sm:h-10 sm:w-10 rounded-lg sm:rounded-xl" />
             <div className="leading-tight">
-              <span className="block text-lg font-bold text-ink tracking-tight group-hover:text-accent-deep transition-colors duration-150 ease-smooth">
+              <span className="block text-base sm:text-lg font-bold text-ink tracking-tight group-hover:text-accent-deep transition-colors duration-150 ease-smooth">
                 {ASSOCIATION_NAME}
               </span>
-              <span className="block text-xs font-medium text-muted">
+              <span className="block text-[11px] sm:text-xs font-medium text-muted">
                 {COLLEGE_SHORT_NAME}
               </span>
             </div>
@@ -198,7 +198,7 @@ export default function Header() {
           <button
             type="button"
             onClick={() => setDrawerOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center h-10 w-10 rounded-xl border border-border bg-surface text-ink hover:border-accent transition-colors duration-150 ease-smooth shrink-0"
+            className="lg:hidden inline-flex items-center justify-center h-9 w-9 sm:h-10 sm:w-10 rounded-lg sm:rounded-xl border border-border bg-surface text-ink hover:border-accent transition-colors duration-150 ease-smooth shrink-0"
             aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={drawerOpen}
             aria-controls="mobile-nav-drawer"

@@ -87,8 +87,8 @@ export default function Footer() {
 
   return (
     <footer className="bg-surface border-t border-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-9 pb-16 sm:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
           {/* Identity, contact & social media icons */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
@@ -166,10 +166,10 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Pages column */}
+          {/* Pages column — compact 2-column grid on mobile */}
           <div className="md:col-span-3 space-y-3">
             <h2 className="text-sm font-bold text-ink">Pages</h2>
-            <ul className="space-y-2 text-sm">
+            <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-4 gap-y-2 text-sm">
               {visiblePages.map((item) => (
                 <li key={item.to}>
                   <Link
@@ -185,7 +185,7 @@ export default function Footer() {
         </div>
 
         {/* Bottom bar + quiet Admin link */}
-        <div className="mt-10 pt-6 border-t border-border md:pr-36 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
+        <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-border pr-16 sm:pr-0 md:pr-36 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted">
           <p className="tabular-nums">
             © {new Date().getFullYear()} CIVISTA — {COLLEGE_NAME}
           </p>

@@ -17,23 +17,23 @@ export default function TopBar() {
 
   return (
     <div className="bg-accent text-ink border-b border-ink/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 min-h-10 py-1.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs font-semibold">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-9 py-1.5 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold">
+        <div className="flex items-center gap-x-2.5 sm:gap-x-4 min-w-0 flex-1">
           {email && (
             <a
               href={`mailto:${email}`}
-              className="inline-flex items-center gap-1.5 hover:underline underline-offset-2 truncate"
+              className="inline-flex items-center gap-1 hover:underline underline-offset-2 min-w-0 truncate max-w-[148px] sm:max-w-none"
             >
-              <Mail className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <Mail className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
               <span className="truncate">{email}</span>
             </a>
           )}
           {phone && (
             <a
               href={phoneHref}
-              className="inline-flex items-center gap-1.5 hover:underline underline-offset-2 tabular-nums shrink-0"
+              className="inline-flex items-center gap-1 hover:underline underline-offset-2 tabular-nums shrink-0 whitespace-nowrap"
             >
-              <Phone className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
               <span>{phone}</span>
             </a>
           )}

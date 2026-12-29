@@ -119,16 +119,22 @@ export default function BeaverMascot({ enabled = true }) {
       return clearTimers;
     }
 
+    const isCompactViewport = typeof window !== 'undefined' && window.innerWidth < 640;
+
     const arriveTimer = setTimeout(() => {
       setArrived(true);
-      showBubble(
-        'wink',
-        {
-          tag: 'HELLO ENGINEER',
-          text: "Hi! I'm the CIVISTA Beaver — click me anytime for Civil Engineering tips & Karnak updates!",
-        },
-        4600
-      );
+
+      // On compact phones, keep initial above-the-fold controls uncluttered until settled
+      if (!isCompactViewport) {
+        showBubble(
+          'wink',
+          {
+            tag: 'HELLO ENGINEER',
+            text: "Hi! I'm the CIVISTA Beaver — click me anytime for Civil Engineering tips & Karnak updates!",
+          },
+          4600
+        );
+      }
 
       autoResumeTimerRef.current = setTimeout(() => {
         if (!bubbleOpenRef.current) {
@@ -138,10 +144,10 @@ export default function BeaverMascot({ enabled = true }) {
               tag: 'CIVIL TIP',
               text: triggerNextTipText(),
             },
-            7200
+            isCompactViewport ? 5200 : 7200
           );
         }
-      }, 6600);
+      }, isCompactViewport ? 8500 : 6600);
     }, 2200);
 
     return () => {
@@ -298,14 +304,14 @@ export default function BeaverMascot({ enabled = true }) {
   return (
     <aside
       aria-label="CIVISTA Engineer Beaver Mascot"
-      className="fixed bottom-3 right-3 sm:bottom-4 sm:right-5 z-40 pointer-events-none flex flex-col items-end gap-1.5 select-none"
+      className="fixed bottom-2 right-2 sm:bottom-4 sm:right-5 z-40 pointer-events-none flex flex-col items-end gap-1.5 select-none"
     >
       {/* Speech Bubble */}
       {bubble && (
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-auto relative max-w-[205px] sm:max-w-[258px] rounded-lg border border-border bg-surface/95 backdrop-blur-md px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-lg text-ink transition-all duration-200"
+          className="pointer-events-auto relative max-w-[190px] sm:max-w-[258px] rounded-lg border border-border bg-surface/95 backdrop-blur-md px-2.5 py-2 sm:px-3.5 sm:py-2.5 shadow-lg text-ink transition-all duration-200"
         >
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="inline-flex items-center gap-1 rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-deep">
@@ -324,31 +330,31 @@ export default function BeaverMascot({ enabled = true }) {
               <X className="w-3 h-3" />
             </button>
           </div>
-          <p className="text-[12.5px] leading-snug font-medium text-ink">{bubble.text}</p>
+          <p className="text-[11.5px] sm:text-[12.5px] leading-snug font-medium text-ink">{bubble.text}</p>
           {bubble.ctaTo && (
             <Link
               to={bubble.ctaTo}
-              className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-accent-deep hover:underline"
+              className="mt-1.5 sm:mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-accent-deep hover:underline"
             >
               {bubble.ctaLabel} →
             </Link>
           )}
           <span
             aria-hidden="true"
-            className="absolute -bottom-1.5 right-8 w-3 h-3 rotate-45 bg-surface border-r border-b border-border"
+            className="absolute -bottom-1.5 right-6 sm:right-8 w-3 h-3 rotate-45 bg-surface border-r border-b border-border"
           />
         </div>
       )}
 
       {/* Small Low-Poly Civil Engineer Beaver Container */}
-      <div className={`pointer-events-auto relative w-[78px] h-[84px] sm:w-[96px] sm:h-[102px] ${rootClasses}`}>
+      <div className={`pointer-events-auto relative w-[58px] h-[62px] sm:w-[96px] sm:h-[102px] ${rootClasses}`}>
         {/* Disable Mascot Button */}
         <button
           type="button"
           onClick={handleDisable}
           aria-label="Disable beaver mascot"
           title="Disable beaver"
-          className="absolute -top-1 -right-0.5 z-10 w-5 h-5 rounded-full border border-border bg-surface/95 text-muted hover:text-ink hover:bg-bg shadow-sm flex items-center justify-center transition-colors focus:outline-none"
+          className="absolute -top-1.5 -right-0.5 z-10 w-5 h-5 rounded-full border border-border bg-surface/95 text-muted hover:text-ink hover:bg-bg shadow-sm flex items-center justify-center transition-colors focus:outline-none"
         >
           <X className="w-3 h-3" />
         </button>

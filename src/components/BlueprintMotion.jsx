@@ -271,28 +271,28 @@ export function BlueprintSection({
         <BlueprintSvgSketch variant={svgVariant} visible={inView} />
       </div>
 
-      {/* Edge-bleed cropped white section number in top-right */}
+      {/* Edge-bleed cropped white section number in top-right (subtler on phones so content breathes) */}
       {sectionNumber && (
         <span
           aria-hidden="true"
-          className="bp-display-font bp-edge-number pointer-events-none select-none absolute -top-4 -right-1 sm:-top-6 sm:-right-3 text-[84px] sm:text-[132px] lg:text-[168px] font-black leading-none tracking-tighter opacity-90 z-10"
+          className="bp-display-font bp-edge-number pointer-events-none select-none absolute top-2 right-3 sm:-top-6 sm:-right-3 text-[52px] sm:text-[132px] lg:text-[168px] font-black leading-none tracking-tighter opacity-20 sm:opacity-90 z-10"
         >
           {sectionNumber}
         </span>
       )}
 
-      {/* Rotated vertical amber section label along right edge */}
+      {/* Rotated vertical amber section label along right edge (tablet/desktop only so phones use full width) */}
       {edgeLabel && (
         <span
           aria-hidden="true"
-          className="bp-display-font bp-vertical-edge-label pointer-events-none select-none absolute right-1.5 sm:right-3 bottom-6 sm:bottom-10 text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight opacity-95 z-10"
+          className="hidden sm:block bp-display-font bp-vertical-edge-label pointer-events-none select-none absolute right-3 bottom-10 text-3xl lg:text-4xl font-extrabold tracking-tight opacity-95 z-10"
         >
           {edgeLabel}
         </span>
       )}
 
-      {/* Foreground container with right safe gutter so text never collides with edge accents */}
-      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 pr-11 sm:pr-16 lg:pr-24 py-14 sm:py-20">
+      {/* Foreground container — balanced symmetrical margins on phones, right safe gutter on sm+ */}
+      <div className="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 sm:pr-16 lg:pr-24 py-10 sm:py-20">
         {typeof children === 'function' ? children(inView) : children}
       </div>
     </section>
