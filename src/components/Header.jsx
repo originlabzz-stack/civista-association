@@ -212,9 +212,9 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile Drawer rendered outside <header> so fixed inset-0 fills full viewport height */}
+      {/* Mobile Drawer rendered outside <header> above sticky chrome and isolated card stacks */}
       {drawerOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div className="lg:hidden fixed inset-0 z-[70] flex">
           <div
             className="fixed inset-0 bg-ink/40 backdrop-blur-sm"
             onClick={() => setDrawerOpen(false)}

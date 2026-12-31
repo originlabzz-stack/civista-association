@@ -238,7 +238,7 @@ export function BlueprintSection({
     <section
       id={id}
       ref={sectionRef}
-      className={`relative overflow-hidden bp-section-shell border-b bp-section-divider ${className}`}
+      className={`relative overflow-clip bp-section-shell border-b bp-section-divider ${className}`}
     >
       {/* Low-opacity monochrome architectural background photograph */}
       {bgImage && (

@@ -102,7 +102,7 @@ export default function FocusCascade({ slides = [], loading = false }) {
         const x = Math.max(-maxFanOffset, Math.min(maxFanOffset, rawX));
         const y = x * Math.tan((14 * Math.PI) / 180) * 0.52;
         const rot = 0.5 * sign * 14 * (1 - Math.pow(0.7, depth));
-        const z = 50 - Math.round(10 * depth);
+        const z = Math.max(1, 10 - Math.round(depth * 2));
 
         cardEl.style.zIndex = String(z);
         cardEl.style.opacity = depth > 2.2 ? '0' : '1';
@@ -170,7 +170,7 @@ export default function FocusCascade({ slides = [], loading = false }) {
 
   return (
     <div
-      className="relative rounded-2xl border border-border border-l-4 border-l-accent bg-surface/80 shadow-soft overflow-hidden"
+      className="relative isolate rounded-2xl border border-border border-l-4 border-l-accent bg-surface/80 shadow-soft overflow-hidden"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => {
         setHovered(false);
