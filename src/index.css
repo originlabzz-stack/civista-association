@@ -644,7 +644,7 @@
    ========================================================================== */
 .fc-stage {
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   touch-action: pan-y;
   user-select: none;
 }
@@ -747,14 +747,13 @@
   border: 1px solid var(--rta-border);
   border-radius: 22px;
   background-color: var(--rta-bg);
-  overflow: hidden;
+  overflow: clip;
 }
 
 .rta-desktop-stage {
   position: relative;
   height: 430px;
-  overflow: hidden;
-  overflow-x: clip;
+  overflow: clip;
 }
 
 .rta-panel {
