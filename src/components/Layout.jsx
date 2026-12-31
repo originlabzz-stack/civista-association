@@ -3,6 +3,7 @@ import TopBar from './TopBar';
 import Header from './Header';
 import Footer from './Footer';
 import BeaverMascot from './BeaverMascot';
+import { DecodeLabelReveal, MaskLineReveal } from './MaskDecodeReveal';
 import { useVisibility } from '../lib/visibility';
 
 export function PageHeader({ eyebrow, title, subtitle, action }) {
@@ -11,11 +12,15 @@ export function PageHeader({ eyebrow, title, subtitle, action }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-6">
         <div className="space-y-1.5 sm:space-y-2 max-w-3xl">
           {eyebrow && (
-            <p className="text-xs sm:text-sm font-semibold text-accent-deep">{eyebrow}</p>
+            <p className="text-xs sm:text-sm font-semibold text-accent-deep font-mono uppercase tracking-wider">
+              <DecodeLabelReveal text={eyebrow} />
+            </p>
           )}
-          <h1 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">
-            {title}
-          </h1>
+          <MaskLineReveal
+            as="h1"
+            text={title}
+            className="text-2xl sm:text-4xl font-bold text-ink tracking-tight leading-tight"
+          />
           {subtitle && <p className="text-sm sm:text-base text-muted">{subtitle}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}
