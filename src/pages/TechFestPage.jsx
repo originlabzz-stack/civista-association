@@ -6,6 +6,7 @@ import {
   BlueprintPillar,
   BlueprintSection,
 } from '../components/BlueprintMotion';
+import RotatingTabAccordion from '../components/RotatingTabAccordion';
 import { ListSkeleton } from '../components/Skeleton';
 import {
   COLLEGE_NAME,
@@ -219,70 +220,7 @@ export default function TechFestPage() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
-              {displayEvents.map((ev, idx) => {
-                const bgTexture = ev.texture || EVENT_TEXTURES[idx % EVENT_TEXTURES.length];
-                const typeLabel = (ev.type || 'individual').toUpperCase();
-                const numericFee = Number(ev.fee);
-                const feeLabel =
-                  Number.isFinite(numericFee) && numericFee > 0
-                    ? `₹${numericFee}`
-                    : ev.track || (ev.fee && String(ev.fee) !== '0' ? String(ev.fee) : 'OPEN ENTRY');
-
-                return (
-                  <BlueprintPillar
-                    key={ev.id || ev.name}
-                    visible={inView}
-                    delayIndex={idx}
-                    className="h-full"
-                  >
-                    <article className="relative h-full min-h-0 sm:min-h-[250px] rounded-2xl sm:rounded-[28px] bp-amber-card overflow-hidden p-4 sm:p-5 flex flex-col justify-between gap-4 sm:gap-5 shadow-soft">
-                      {/* Subtle monochrome architectural texture inside amber card */}
-                      <img
-                        src={bgTexture}
-                        alt=""
-                        aria-hidden="true"
-                        loading="lazy"
-                        className="absolute inset-0 w-full h-full object-cover grayscale mix-blend-multiply opacity-15 pointer-events-none select-none"
-                      />
-
-                      <div className="relative z-10 space-y-4">
-                        {/* Corner Metadata Badges */}
-                        <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold tracking-wide">
-                          <span className="px-2 py-0.5 rounded-full bp-amber-badge whitespace-nowrap">
-                            {typeLabel}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bp-amber-outline-badge tabular-nums whitespace-nowrap">
-                            {feeLabel}
-                          </span>
-                        </div>
-
-                        <h3 className="bp-display-font text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
-                          {ev.name}
-                        </h3>
-
-                        {ev.description && (
-                          <p className="text-xs sm:text-sm font-medium leading-relaxed opacity-90">
-                            {ev.description}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="relative z-10 pt-3 border-t bp-card-divider flex items-center justify-between text-xs font-bold tabular-nums">
-                        <span>{`TRACK 0${idx + 1}`}</span>
-                        <Link
-                          to="/techfest/register"
-                          className="inline-flex items-center gap-1 underline underline-offset-2 hover:opacity-75"
-                        >
-                          <span>Enter</span>
-                          <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </article>
-                  </BlueprintPillar>
-                );
-              })}
-            </div>
+            <RotatingTabAccordion events={displayEvents} textures={EVENT_TEXTURES} />
 
             {/* Registration invitation banner */}
             <div className="rounded-2xl bp-panel-dark p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

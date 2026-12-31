@@ -4,6 +4,7 @@ import { FlaskConical } from 'lucide-react';
 import HeroSplit from '../components/HeroSplit';
 import { ArrowButton } from '../components/ActionButton';
 import { Reveal } from '../components/Motion';
+import FullscreenChapterReveal from '../components/FullscreenChapterReveal';
 import { CardSkeleton } from '../components/Skeleton';
 import { fetchVisibleWithDefaults } from '../lib/firestore';
 import {
@@ -98,6 +99,9 @@ export default function HomePage() {
           </Reveal>
         </section>
       )}
+
+      {/* 2.5 Fullscreen Scroll-Driven Chapter Reveal */}
+      <FullscreenChapterReveal />
 
       {/* 3. "Civil Labs" Picture Showcase Cards (List of Labs only; test/equipment details live on /labs) */}
       {visibility.pages.labs !== false && visibility.homeSections.civilLabs !== false && (
