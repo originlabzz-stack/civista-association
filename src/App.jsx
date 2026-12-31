@@ -4,6 +4,7 @@ import { EyeOff } from 'lucide-react';
 import { VisibilityProvider, useVisibility } from './lib/visibility';
 import { SiteConfigProvider } from './lib/siteConfig';
 import Layout from './components/Layout';
+import SmearPreloader from './components/SmearPreloader';
 import HomePage from './pages/HomePage';
 import NoticesPage from './pages/NoticesPage';
 import AboutPage from './pages/AboutPage';
@@ -82,6 +83,7 @@ export default function App() {
       <VisibilityProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <SmearPreloader />
           <Layout>
             <Suspense
               fallback={

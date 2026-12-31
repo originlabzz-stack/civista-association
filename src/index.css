@@ -320,7 +320,18 @@
   .beaver-blink,
   .beaver-heart-float,
   .beaver-plead-body,
-  .beaver-plan {
+  .beaver-plan,
+  .sm-cover,
+  .fc-card,
+  .ts-mask,
+  .ts-inner,
+  .fcr-media,
+  .rta-panel,
+  .rta-rot,
+  .rta-heading,
+  .rta-body,
+  .rta-chevron,
+  .rta-divider {
     animation: none !important;
     transition: none !important;
   }
@@ -521,4 +532,332 @@
 @keyframes beaverHeartFloat {
   0%, 100% { transform: translateY(0) scale(0.94); opacity: 0.9; }
   50% { transform: translateY(-6px) scale(1.08); opacity: 1; }
+}
+
+/* ==========================================================================
+   EffectAtlas Motion Layer — 1. Smear-Trail Preloader (.sm-*)
+   ========================================================================== */
+.sm-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background-color: var(--ink);
+  color: var(--bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.sm-row {
+  position: relative;
+  height: clamp(2.4rem, 7.5vw, 5.2rem);
+  overflow: hidden;
+}
+
+.sm-word {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  margin: 0;
+  white-space: nowrap;
+  font-family: 'Montserrat', system-ui, -apple-system, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.5rem, 6.2vw, 4.4rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translate3d(-120vw, -50%, 0);
+  will-change: transform;
+}
+
+.sm-accent-dot {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   EffectAtlas Motion Layer — 2. Mask Decode Reveal (.ts-*)
+   ========================================================================== */
+.ts-wrap {
+  position: relative;
+}
+
+.ts-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ts-line {
+  position: relative;
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.ts-inner {
+  display: inline-block;
+  transition: opacity 150ms linear;
+}
+
+.ts-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-color: var(--ink);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.ts-mask--accent {
+  background-color: var(--accent);
+}
+
+.ts-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.ts-char--block::after {
+  content: '';
+  position: absolute;
+  inset: 0.1em 0;
+  background-color: currentColor;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   EffectAtlas Motion Layer — 3. Focus Cascade Carousel (.fc-*)
+   ========================================================================== */
+.fc-stage {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.fc-card {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: 68%;
+  height: 76%;
+  transform-origin: center;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .fc-card {
+    width: 66%;
+    height: 78%;
+  }
+}
+
+.fc-base {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px -10px rgba(20, 33, 61, 0.25);
+  overflow: hidden;
+  transition: box-shadow 260ms var(--ease-smooth);
+}
+
+.fc-shade {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ink);
+  pointer-events: none;
+  transition: opacity 90ms linear;
+}
+
+.fc-caption-mask {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   EffectAtlas Motion Layer — 4. Fullscreen Chapter Reveal (.fcr-*)
+   ========================================================================== */
+.fcr-stage {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ink);
+}
+
+.fcr-layer {
+  position: absolute;
+  inset: 0;
+  will-change: clip-path;
+}
+
+.fcr-media {
+  position: absolute;
+  inset: -7% 0;
+  width: 100%;
+  height: 114%;
+  object-fit: cover;
+  will-change: transform;
+}
+
+.fcr-hairline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: rgba(252, 163, 17, 0.65);
+  pointer-events: none;
+  z-index: 25;
+}
+
+.fcr-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(20, 33, 61, 0.92) 0%,
+    rgba(20, 33, 61, 0.52) 48%,
+    rgba(20, 33, 61, 0.28) 100%
+  );
+}
+
+/* ==========================================================================
+   EffectAtlas Motion Layer — 5. Rotating Tab Accordion (.rta-*, TechFest ONLY)
+   ========================================================================== */
+.rta-root {
+  --rta-ease: cubic-bezier(0.4, 0, 0.12, 1);
+  --rta-dur: 560ms;
+  --rta-bg: rgba(15, 28, 48, 0.86);
+  --rta-border: rgba(255, 255, 255, 0.16);
+  --rta-active-bg: var(--bp-amber);
+  --rta-active-ink: var(--bp-navy-card-ink);
+  --rta-tab-ink: var(--bp-white);
+  border: 1px solid var(--rta-border);
+  border-radius: 22px;
+  background-color: var(--rta-bg);
+  overflow: hidden;
+}
+
+.rta-desktop-stage {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  overflow-x: clip;
+}
+
+.rta-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background-color: var(--rta-bg);
+  color: var(--rta-tab-ink);
+  will-change: transform, clip-path;
+  transition:
+    transform var(--rta-dur) var(--rta-ease),
+    clip-path var(--rta-dur) var(--rta-ease),
+    background-color 320ms var(--rta-ease);
+}
+
+.rta-panel[data-open='true'] {
+  background-color: var(--rta-active-bg);
+  color: var(--rta-active-ink);
+}
+
+.rta-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--rta-border);
+  pointer-events: none;
+  z-index: 20;
+  transition: transform var(--rta-dur) var(--rta-ease);
+}
+
+.rta-rot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 24px;
+  pointer-events: none;
+  transition: opacity calc(var(--rta-dur) * 0.42) ease;
+}
+
+.rta-panel[data-open='true'] .rta-rot {
+  opacity: 0;
+}
+
+.rta-rot-inner {
+  writing-mode: vertical-rl;
+  text-orientation: sideways;
+  white-space: nowrap;
+  transition: transform var(--rta-dur) var(--rta-ease);
+}
+
+.rta-heading {
+  opacity: 0;
+  transition: opacity calc(var(--rta-dur) * 0.7) ease calc(var(--rta-dur) * 0.22);
+}
+
+.rta-body {
+  opacity: 0;
+  transition: opacity calc(var(--rta-dur) * 0.7) ease calc(var(--rta-dur) * 0.25);
+}
+
+.rta-panel[data-open='true'] .rta-heading,
+.rta-panel[data-open='true'] .rta-body {
+  opacity: 1;
+}
+
+/* Mobile Vertical Row Accordion Mode (<640px) */
+.rta-mobile-row {
+  background-color: var(--rta-bg);
+  color: var(--rta-tab-ink);
+  border-bottom: 1px solid var(--rta-border);
+  transition: background-color 280ms var(--rta-ease), color 280ms var(--rta-ease);
+}
+
+.rta-mobile-row:last-child {
+  border-bottom: 0;
+}
+
+.rta-mobile-row[data-open='true'] {
+  background-color: var(--rta-active-bg);
+  color: var(--rta-active-ink);
+}
+
+.rta-mobile-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 360ms var(--rta-ease);
+}
+
+.rta-mobile-row[data-open='true'] .rta-mobile-panel {
+  grid-template-rows: 1fr;
+}
+
+.rta-mobile-panel-inner {
+  overflow: hidden;
+}
+
+.rta-chevron {
+  transition: transform 260ms ease;
+}
+
+.rta-mobile-row[data-open='true'] .rta-chevron {
+  transform: rotate(180deg);
 }
