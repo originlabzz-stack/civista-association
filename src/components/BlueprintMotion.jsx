@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePrefersReducedMotion } from './Motion';
 
-function BlueprintSvgSketch({ variant = 'truss', visible }) {
+export function BlueprintSvgSketch({ variant = 'truss', visible }) {
   if (variant === 'cad') {
     return (
       <svg
