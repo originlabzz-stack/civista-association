@@ -644,6 +644,7 @@
    ========================================================================== */
 .fc-stage {
   position: relative;
+  isolation: isolate;
   overflow: clip;
   touch-action: pan-y;
   user-select: none;
@@ -695,6 +696,7 @@
    ========================================================================== */
 .fcr-stage {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background-color: var(--ink);
 }
@@ -747,6 +749,7 @@
   border: 1px solid var(--rta-border);
   border-radius: 22px;
   background-color: var(--rta-bg);
+  isolation: isolate;
   overflow: clip;
 }
 
@@ -859,4 +862,29 @@
 
 .rta-mobile-row[data-open='true'] .rta-chevron {
   transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   TechFest Gallery Film Strip Scroll (.film-*)
+   ========================================================================== */
+.film-stage {
+  isolation: isolate;
+  overflow: clip;
+}
+
+.film-window {
+  width: 100%;
+  overflow: clip;
+}
+
+.film-track {
+  display: flex;
+  gap: 16px;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .film-track {
+    gap: 24px;
+  }
 }
