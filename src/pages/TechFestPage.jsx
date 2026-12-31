@@ -7,6 +7,7 @@ import {
   BlueprintSection,
 } from '../components/BlueprintMotion';
 import RotatingTabAccordion from '../components/RotatingTabAccordion';
+import EventsFilmScroll from '../components/EventsFilmScroll';
 import { ListSkeleton } from '../components/Skeleton';
 import {
   COLLEGE_NAME,
@@ -31,6 +32,7 @@ export default function TechFestPage() {
   const [festConfig, setFestConfig] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [eventsLayout, setEventsLayout] = useState('film'); // 'film' | 'accordion'
 
   useEffect(() => {
     let cancelled = false;
@@ -207,11 +209,41 @@ export default function TechFestPage() {
                 title="Events"
                 visible={inView}
               />
-              <p className="text-xs sm:text-sm text-white/80 max-w-md">
-                {events.length > 0
-                  ? 'Live competition tracks configured for the upcoming edition.'
-                  : 'Signature civil engineering competitions spanning surveying, drafting, concrete testing, and structural modelling.'}
-              </p>
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 md:justify-end">
+                <p className="text-xs sm:text-sm text-white/80 max-w-md">
+                  {events.length > 0
+                    ? 'Live competition tracks configured for the upcoming edition.'
+                    : 'Signature civil engineering competitions spanning surveying, drafting, concrete testing, and structural modelling.'}
+                </p>
+                <div
+                  role="group"
+                  aria-label="Event showcase layout"
+                  className="inline-flex items-center p-1 rounded-xl bp-panel-dark shrink-0 self-start sm:self-auto"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setEventsLayout('film')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      eventsLayout === 'film'
+                        ? 'bp-cta-amber'
+                        : 'text-white/80 hover:text-white'
+                    }`}
+                  >
+                    Film Scroll
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEventsLayout('accordion')}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                      eventsLayout === 'accordion'
+                        ? 'bp-cta-amber'
+                        : 'text-white/80 hover:text-white'
+                    }`}
+                  >
+                    Tab Accordion
+                  </button>
+                </div>
+              </div>
             </div>
 
             {error && (
@@ -220,7 +252,11 @@ export default function TechFestPage() {
               </div>
             )}
 
-            <RotatingTabAccordion events={displayEvents} textures={EVENT_TEXTURES} />
+            {eventsLayout === 'film' ? (
+              <EventsFilmScroll events={displayEvents} textures={EVENT_TEXTURES} />
+            ) : (
+              <RotatingTabAccordion events={displayEvents} textures={EVENT_TEXTURES} />
+            )}
 
             {/* Registration invitation banner */}
             <div className="rounded-2xl bp-panel-dark p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

@@ -173,7 +173,7 @@ export default function GalleryPage() {
       {/* Lightbox Modal */}
       {activePhoto && (
         <div
-          className="fixed inset-0 z-50 bg-ink/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
+          className="fixed inset-0 z-[75] bg-ink/85 backdrop-blur-sm p-4 sm:p-6 flex items-center justify-center"
           role="dialog"
           aria-modal="true"
           aria-label={activePhoto.title || 'Gallery photo preview'}
